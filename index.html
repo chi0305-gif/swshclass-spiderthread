@@ -53,6 +53,13 @@
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;max-width:90vw;box-shadow:0 8px 24px #0004}
   #toast[hidden]{display:none}
   @media (max-width:600px){ .scene{grid-template-columns:1fr;gap:8px} }
+  /* 平板、手機等觸控裝置：按鈕加大；輸入字級 16px 以上，iPad 打字時才不會自動放大畫面 */
+  @media (pointer:coarse){
+    button{min-height:46px;font-size:16px}
+    input,textarea{font-size:16px}
+    .handle{width:60px;height:60px;margin:-30px 0 0 -30px}
+    .stepper button{width:46px;height:46px;font-size:22px}
+  }
   @media print{ .toolbar,#toast,.stepper button{display:none} .stage{print-color-adjust:exact;-webkit-print-color-adjust:exact} }
 </style>
 </head>
@@ -207,7 +214,7 @@
       const y = e.clientY - stage.getBoundingClientRect().top;
       setValue(i, 5 - (y - geo.top) / (geo.bottom - geo.top) * 10);
     };
-    el.addEventListener("pointerdown", e => { e.preventDefault(); el.focus(); el.setPointerCapture(e.pointerId); });
+    el.addEventListener("pointerdown", e => { e.preventDefault(); el.setPointerCapture(e.pointerId); });
     el.addEventListener("pointermove", e => { if (el.hasPointerCapture(e.pointerId)) fromPointer(e); });
     el.addEventListener("keydown", e => {
       const step = { ArrowUp:.5, ArrowRight:.5, ArrowDown:-.5, ArrowLeft:-.5 }[e.key];
@@ -227,7 +234,7 @@
 
   function render() {
     const w = stage.clientWidth;
-    geo = geometry(w, Math.round(Math.max(380, Math.min(500, w * .52))));
+    geo = geometry(w, Math.round(w < 600 ? 380 : Math.max(460, Math.min(520, w * .6))));
     chart.innerHTML = svgMarkup(geo, showRef);
     handles.forEach((el, i) => {
       const v = state.values[i];
