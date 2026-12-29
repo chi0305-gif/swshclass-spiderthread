@@ -77,7 +77,7 @@
     <button id="btnRef" type="button" aria-pressed="false">顯示參考曲線</button>
     <span class="spacer"></span>
     <button id="btnCopy" class="primary" type="button">複製紀錄</button>
-    <button id="btnImage" type="button">下載曲線圖</button>
+    <button id="btnImage" type="button">下載繳交圖</button>
     <button id="btnReset" type="button">重新開始</button>
   </div>
   <p class="status" id="status" aria-live="polite"></p>
@@ -322,32 +322,75 @@
     const text = record();
     let ok = false;
     try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = legacyCopy(text); }
-    toast(ok ? "已複製，可貼到 Padlet 或學習單" : "複製失敗，請改用「下載曲線圖」");
+    toast(ok ? "已複製，可貼到 Padlet 或學習單" : "複製失敗，請改用「下載繳交圖」");
   });
+
+  // 依寬度自動換行（中文逐字斷行），並保留學生自己按的換行
+  function wrap(ctx, text, width) {
+    const lines = [];
+    for (const para of text.split("\n")) {
+      let line = "";
+      for (const ch of para) {
+        if (line && ctx.measureText(line + ch).width > width) { lines.push(line); line = ""; }
+        line += ch;
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  // 繳交圖：姓名、曲線、各情節分數與證據句、討論思考，全部在同一張
+  function sheet(img, g) {
+    const W = g.w, PAD = 24, head = 64;
+    const font = (size, bold) => `${bold ? 700 : 400} ${size}px 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif`;
+    const c = document.createElement("canvas");
+    const ctx = c.getContext("2d");
+    const rows = [];
+    let y = head + g.h + 16;
+    const add = (text, size, bold, color, gap = 0) => {
+      ctx.font = font(size, bold);
+      y += gap;
+      for (const line of wrap(ctx, text, W - PAD * 2)) {
+        y += size * 1.6;
+        rows.push({ line, y, f: font(size, bold), color });
+      }
+    };
+    SCENES.forEach((s, i) => {
+      add(`${NUM[i]} ${s.title}（${s.emotion}）　${fmt(state.values[i])}`, 19, true, tone(state.values[i]), 12);
+      add(state.notes[i].trim() || "（未填寫證據句）", 17, false, "#0f1a24");
+    });
+    add("討論思考：哪一段的落差最大？喊出「這是我的絲」時，他只剩憤怒，還是藏著恐懼？", 19, true, "#0f1a24", 22);
+    add(state.reflect.trim() || "（未作答）", 17, false, "#0f1a24", 4);
+
+    const H = Math.ceil(y + PAD);
+    c.width = W * 2; c.height = H * 2;
+    ctx.scale(2, 2);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#0f1a24"; ctx.font = font(22, true);
+    ctx.fillText(`犍陀多的心理曲線　${state.who.trim() || "（未填姓名）"}`, PAD, 41);
+    ctx.drawImage(img, 0, head, g.w, g.h);
+    for (const r of rows) { ctx.font = r.f; ctx.fillStyle = r.color; ctx.fillText(r.line, PAD, r.y); }
+    return c;
+  }
 
   $("btnImage").addEventListener("click", () => {
     const g = geometry(1100, 560);
     const img = new Image();
     img.onload = () => {
-      const c = document.createElement("canvas");
-      c.width = g.w * 2; c.height = (g.h + 48) * 2;
-      const x = c.getContext("2d");
-      x.scale(2, 2);
-      x.fillStyle = "#fff"; x.fillRect(0, 0, g.w, g.h + 48);
-      x.fillStyle = "#0f1a24"; x.font = "700 20px 'Noto Sans TC',sans-serif";
-      x.fillText(`犍陀多的心理曲線　${state.who.trim()}`, 16, 31);
-      x.drawImage(img, 0, 48, g.w, g.h);
-      c.toBlob(blob => {
+      sheet(img, g).toBlob(blob => {
         if (!blob) return toast("圖片產生失敗");
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "犍陀多心理曲線.png";
+        const who = state.who.trim().replace(/[\\/:*?"<>|]/g, "");
+        a.download = `犍陀多心理曲線${who ? "_" + who : ""}.png`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        toast(who ? "繳交圖已下載，請上傳這一張" : "已下載，但姓名還沒填，請填好後再下載一次");
       });
     };
     img.onerror = () => toast("圖片產生失敗");
-    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgMarkup(g, showRef));
+    // 繳交圖一律不放參考曲線，只呈現學生自己的答案
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgMarkup(g, false));
   });
 
   // 清除前要按兩次，避免學生誤觸
