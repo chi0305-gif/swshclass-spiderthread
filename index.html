@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#0f1a24; --ink-2:#4b5a66; --paper:#eef1ec; --card:#fff; --line:#d5dcd6;
-    --lotus:#2f7d6b; --blood:#8f1d2c; --gold:#c9992f;
+    --ink:#33415c; --ink-2:#5f6c85; --paper:#fdfaf5; --card:#fff; --line:#e8e1ee;
+    --lotus:#2b7f74; --blood:#a8486f; --gold:#e0a93b;
     --serif:"Noto Serif TC","Songti TC",serif;
     --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
   }
@@ -30,7 +30,7 @@
   button[aria-pressed="true"]{background:var(--lotus);border-color:var(--lotus);color:#fff}
   :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
-  .stage{position:relative;border-radius:18px;overflow:hidden;background:#101a2b}
+  .stage{position:relative;border-radius:18px;overflow:hidden;background:#eaf6ff;box-shadow:0 10px 30px #7d8fc022}
   #chart,#chart svg{display:block}
   .handle{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;touch-action:none;cursor:grab}
   .handle:active{cursor:grabbing}
@@ -125,7 +125,7 @@
 
   const fmt = v => v === null ? "未標" : v > 0 ? `+${v}` : `${v}`;
   const snap = v => Math.max(-5, Math.min(5, Math.round(v * 2) / 2));
-  const tone = v => v === null ? "#6b7780" : v > 0 ? "#2f7d6b" : v < 0 ? "#8f1d2c" : "#8a6a1c";
+  const tone = v => v === null ? "#6b7390" : v > 0 ? "#2b7f74" : v < 0 ? "#a8486f" : "#8a6a1c";
 
   function geometry(w, h) {
     const left = w < 520 ? 34 : 70, right = 10, top = 46, bottom = h - 66;
@@ -141,7 +141,7 @@
     return `${d} C${c} ${py} ${c} ${y} ${x} ${y}`;
   }, "");
 
-  const lotus = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#f4d9dc">
+  const lotus = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#f7a8bf">
     <path d="M0 8C-7 2-7-10 0-17C7-10 7 2 0 8Z"/><path d="M0 8C-11 8-18 0-19-9C-9-9-2-2 0 8Z" opacity=".8"/>
     <path d="M0 8C11 8 18 0 19-9C9-9 2-2 0 8Z" opacity=".8"/></g>`;
 
@@ -154,26 +154,28 @@
 
     let o = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="犍陀多心理曲線圖">
       <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#d9efe6"/><stop offset=".22" stop-color="#5f8f95"/>
-        <stop offset=".5" stop-color="#1d2c42"/><stop offset=".75" stop-color="#2a1726"/>
-        <stop offset="1" stop-color="#5c1220"/></linearGradient></defs>
+        <stop offset="0" stop-color="#d6f0ff"/><stop offset=".35" stop-color="#eefaf4"/>
+        <stop offset=".55" stop-color="#fff8e8"/><stop offset=".78" stop-color="#fde9ee"/>
+        <stop offset="1" stop-color="#e9def7"/></linearGradient></defs>
       <rect width="${w}" height="${h}" fill="url(#sky)"/>`;
 
-    o += text(left + 4, 22, "極樂・蓮池", 13, "#14463a", `font-weight="700" style="text-anchor:start"`);
+    o += text(left + 4, 22, "極樂・蓮池", 13, "#1f6f5f", `font-weight="700" style="text-anchor:start"`);
     o += lotus(w - 34, 22, 1) + lotus(w - 80, 28, .65);
-    o += `<path d="M0 ${h - 18} q${w / 16} -9 ${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 V${h} H0Z" fill="#8f1d2c"/>`;
-    o += text(w - 12, h - 6, "地獄・血池", 11, "#ffd5d8", `style="text-anchor:end"`);
+    const cloud = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" opacity=".85"><circle r="13"/><circle cx="17" cy="-6" r="17"/><circle cx="36" r="12"/><rect width="36" height="13"/></g>`;
+    o += cloud(w * .42, 26, .9) + cloud(w * .68, 34, .6);
+    o += `<path d="M0 ${h - 18} q${w / 16} -9 ${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 V${h} H0Z" fill="#cdb8ea" opacity=".75"/>`;
+    o += text(w - 12, h - 6, "地獄", 11, "#5a4380", `style="text-anchor:end"`);
 
     for (const t of [5, 2.5, 0, -2.5, -5]) {
       const y = g.y(t);
-      o += `<line x1="${left}" x2="${w - g.right}" y1="${y}" y2="${y}" stroke="#fff" stroke-opacity="${t ? .13 : .45}" ${t ? "" : 'stroke-dasharray="4 6"'}/>`;
+      o += `<line x1="${left}" x2="${w - g.right}" y1="${y}" y2="${y}" stroke="#5f6c85" stroke-opacity="${t ? .14 : .4}" ${t ? "" : 'stroke-dasharray="4 6"'}/>`;
       const name = !small && t === 5 ? " 狂喜" : !small && t === 0 ? " 平靜" : !small && t === -5 ? " 絕望" : "";
-      o += text(left / 2, y + 4, (t > 0 ? "+" : "") + t + name, small ? 11 : 12, t >= 2.5 ? "#0f2f28" : "#e8edf0");
+      o += text(left / 2, y + 4, (t > 0 ? "+" : "") + t + name, small ? 11 : 12, "#4d5a74");
     }
 
     const vals = state.values;
     if (ref) {
-      o += `<path d="${curve(SCENES.map((s, i) => [g.x(i), g.y(s.ref)]))}" fill="none" stroke="#f2c45a" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/>`;
+      o += `<path d="${curve(SCENES.map((s, i) => [g.x(i), g.y(s.ref)]))}" fill="none" stroke="#d99a1e" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/>`;
     }
 
     // 只連接相鄰且都已標記的露珠
@@ -181,22 +183,22 @@
       if (vals[i] === null || vals[i + 1] === null) continue;
       const d = curve([[g.x(i), g.y(vals[i])], [g.x(i + 1), g.y(vals[i + 1])]]);
       const snapped = i === 3 && vals[4] <= -3 && vals[4] < vals[3];
-      o += `<path d="${d}" fill="none" stroke="#dbe9f5" stroke-opacity=".25" stroke-width="8" ${snapped ? 'stroke-dasharray="2 10"' : ""}/>`;
-      o += `<path d="${d}" fill="none" stroke="#f4f8ff" stroke-width="2.5" stroke-linecap="round" ${snapped ? 'stroke-dasharray="14 9"' : ""}/>`;
+      o += `<path d="${d}" fill="none" stroke="#fff" stroke-width="10" ${snapped ? 'stroke-dasharray="2 10"' : ""}/>`;
+      o += `<path d="${d}" fill="none" stroke="#7a8fd6" stroke-width="3.5" stroke-linecap="round" ${snapped ? 'stroke-dasharray="14 9"' : ""}/>`;
     }
 
     SCENES.forEach((s, i) => {
       const x = g.x(i), v = vals[i], y = g.y(v ?? 0);
       if (v === null) {
-        o += `<circle cx="${x}" cy="${y}" r="13" fill="#101a2b" fill-opacity=".55" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>`;
-        o += text(x, y + 5, "↕", 15, "#fff");
+        o += `<circle cx="${x}" cy="${y}" r="13" fill="#fff" fill-opacity=".8" stroke="#8a93b8" stroke-width="2" stroke-dasharray="4 4"/>`;
+        o += text(x, y + 5, "↕", 15, "#5f6c85");
       } else {
-        o += `<circle cx="${x}" cy="${y}" r="17" fill="#fff" fill-opacity=".18"/>`;
+        o += `<circle cx="${x}" cy="${y}" r="17" fill="#fff" fill-opacity=".75"/>`;
         o += `<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="${tone(v)}" stroke-width="4"/>`;
-        o += text(x, v >= 4 ? y + 34 : y - 22, fmt(v), 14, v >= 3 ? "#0f2f28" : "#fff", 'font-weight="700"');
+        o += text(x, v >= 4 ? y + 34 : y - 22, fmt(v), 14, tone(v), 'font-weight="700"');
       }
-      o += text(x, bottom + 26, small ? NUM[i] : `${NUM[i]} ${s.title}`, small ? 14 : 15, "#fff", 'font-weight="700"');
-      o += text(x, bottom + 45, small ? s.title : s.emotion, 12, "#d8c3c9");
+      o += text(x, bottom + 26, small ? NUM[i] : `${NUM[i]} ${s.title}`, small ? 14 : 15, "#33415c", 'font-weight="700"');
+      o += text(x, bottom + 45, small ? s.title : s.emotion, 12, "#6b6288");
     });
     return o + "</svg>";
   }
@@ -255,7 +257,7 @@
     }
     $("status").innerHTML = `已標記 ${done} / 5 個情節` +
       (at < 0 ? "" : `｜最大落差：<b>${SCENES[at].title} → ${SCENES[at + 1].title}，下降 ${max} 分</b>`) +
-      (showRef ? "｜金色虛線是參考曲線，不是唯一答案" : "");
+      (showRef ? "｜橘色虛線是參考曲線，不是唯一答案" : "");
   }
 
   function setValue(i, v) {
@@ -364,16 +366,16 @@
     };
     SCENES.forEach((s, i) => {
       add(`${NUM[i]} ${s.title}（${s.emotion}）　${fmt(state.values[i])}`, 19, true, tone(state.values[i]), 12);
-      add(state.notes[i].trim() || "（未填寫證據句）", 17, false, "#0f1a24");
+      add(state.notes[i].trim() || "（未填寫證據句）", 17, false, "#33415c");
     });
-    add("討論思考：哪一段的落差最大？喊出「這是我的絲」時，他只剩憤怒，還是藏著恐懼？", 19, true, "#0f1a24", 22);
-    add(state.reflect.trim() || "（未作答）", 17, false, "#0f1a24", 4);
+    add("討論思考：哪一段的落差最大？喊出「這是我的絲」時，他只剩憤怒，還是藏著恐懼？", 19, true, "#33415c", 22);
+    add(state.reflect.trim() || "（未作答）", 17, false, "#33415c", 4);
 
     const H = Math.ceil(y + PAD);
     c.width = W * 2; c.height = H * 2;
     ctx.scale(2, 2);
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "#0f1a24"; ctx.font = font(22, true);
+    ctx.fillStyle = "#33415c"; ctx.font = font(22, true);
     ctx.fillText(`犍陀多的心理曲線　${state.who.trim() || "（未填姓名）"}`, PAD, 41);
     ctx.drawImage(img, 0, head, g.w, g.h);
     for (const r of rows) { ctx.font = r.f; ctx.fillStyle = r.color; ctx.fillText(r.line, PAD, r.y); }
