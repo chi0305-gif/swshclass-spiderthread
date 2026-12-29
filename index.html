@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>〈蜘蛛之絲〉犍陀多心理曲線</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f1a24; --ink-2:#4b5a66; --paper:#eef1ec; --card:#fff; --line:#d5dcd6;
+    --lotus:#2f7d6b; --blood:#8f1d2c; --gold:#c9992f;
+    --serif:"Noto Serif TC","Songti TC",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6}
+  main{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+  header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+  .eyebrow{margin:0;font-size:13px;color:var(--lotus);font-weight:700;letter-spacing:.08em}
+  h1{margin:2px 0 4px;font:900 clamp(28px,5vw,42px)/1.25 var(--serif);letter-spacing:.04em}
+  .lead{margin:0;color:var(--ink-2);font-size:15px;max-width:34em}
+  .who{font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px}
+  input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:#fafbf9;padding:8px 10px;width:100%}
+  textarea{resize:vertical;font-size:14px}
+  button{font:500 14px var(--sans);border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 18px;cursor:pointer}
+  button:hover{border-color:var(--ink-2)}
+  button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  button[aria-pressed="true"]{background:var(--lotus);border-color:var(--lotus);color:#fff}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  .stage{position:relative;border-radius:18px;overflow:hidden;background:#101a2b}
+  #chart,#chart svg{display:block}
+  .handle{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;touch-action:none;cursor:grab}
+  .handle:active{cursor:grabbing}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;align-items:center}
+  .toolbar .spacer{flex:1}
+  .status{font-size:14px;color:var(--ink-2);margin:6px 0 20px}
+  .status b{color:var(--blood)}
+
+  .scenes{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .scene{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}
+  .scene h2{margin:0 0 6px;font:700 17px var(--serif)}
+  .scene h2 small{display:block;font:400 13px var(--sans);color:var(--ink-2)}
+  .stepper{display:flex;align-items:center;gap:6px}
+  .stepper button{width:32px;height:32px;padding:0;font-size:18px;line-height:1}
+  .score{min-width:44px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+
+  .think{margin-top:20px;border-left:5px solid var(--gold);background:var(--card);border-radius:0 14px 14px 0;padding:16px 18px}
+  .think h2{margin:0 0 4px;font:700 18px var(--serif)}
+  .think p{margin:0 0 10px;font-size:15px}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;max-width:90vw;box-shadow:0 8px 24px #0004}
+  #toast[hidden]{display:none}
+  @media (max-width:600px){ .scene{grid-template-columns:1fr;gap:8px} }
+  @media print{ .toolbar,#toast,.stepper button{display:none} .stage{print-color-adjust:exact;-webkit-print-color-adjust:exact} }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="eyebrow">東大版第五冊・第 7 課〈蜘蛛之絲〉・第 2 節活動</p>
+      <h1>犍陀多的心理曲線</h1>
+      <p class="lead">順著蜘蛛絲，拖曳 5 顆露珠（或直接點圖上的高度），標出犍陀多的情緒高低，再寫下課文裡的動作詞或證據句。</p>
+    </div>
+    <label class="who">班級座號姓名
+      <input id="who" autocomplete="off" placeholder="例：301 05 王小明">
+    </label>
+  </header>
+
+  <div class="stage" id="stage">
+    <div id="chart"></div>
+  </div>
+
+  <div class="toolbar">
+    <button id="btnRef" type="button" aria-pressed="false">顯示參考曲線</button>
+    <span class="spacer"></span>
+    <button id="btnCopy" class="primary" type="button">複製紀錄</button>
+    <button id="btnImage" type="button">下載曲線圖</button>
+    <button id="btnReset" type="button">重新開始</button>
+  </div>
+  <p class="status" id="status" aria-live="polite"></p>
+
+  <ol class="scenes" id="scenes"></ol>
+
+  <section class="think">
+    <h2>討論思考</h2>
+    <p>哪一段的落差最大？在喊出「這是我的絲」那一刻，他的情緒真的只剩憤怒，還是其實藏著恐懼？</p>
+    <textarea id="reflect" rows="3" aria-label="我的想法" placeholder="我認為……，因為課文寫到……"></textarea>
+  </section>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(() => {
+  const SCENES = [
+    { title:"發現絲", emotion:"狂喜", ref:4.5,  hint:"例：抬頭看見銀色細絲" },
+    { title:"攀爬中", emotion:"疲憊", ref:1.5,  hint:"例：喘氣休息、汗如雨下" },
+    { title:"見眾人", emotion:"恐懼", ref:-1.5, hint:"例：看見無數罪人爬上來" },
+    { title:"喊私語", emotion:"憤怒", ref:-3,   hint:"例：大喊「這是我的絲」" },
+    { title:"墜落",   emotion:"絕望", ref:-5,   hint:"例：絲斷裂，如陀螺般墜落" },
+  ];
+  const NUM = "①②③④⑤";
+  const KEY = "spiderthread-curve-v2";
+  const blank = () => ({ who:"", reflect:"", values:Array(5).fill(null), notes:Array(5).fill("") });
+
+  let state = blank();
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && saved.values?.length === 5 && saved.notes?.length === 5) state = { ...state, ...saved };
+  } catch {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+  const $ = id => document.getElementById(id);
+  const stage = $("stage"), chart = $("chart"), list = $("scenes");
+  let showRef = false, geo;
+
+  const fmt = v => v === null ? "未標" : v > 0 ? `+${v}` : `${v}`;
+  const snap = v => Math.max(-5, Math.min(5, Math.round(v * 2) / 2));
+  const tone = v => v === null ? "#6b7780" : v > 0 ? "#2f7d6b" : v < 0 ? "#8f1d2c" : "#8a6a1c";
+
+  function geometry(w, h) {
+    const left = w < 520 ? 34 : 70, right = 10, top = 46, bottom = h - 66;
+    const col = (w - left - right) / 5;
+    return { w, h, left, right, top, bottom, col,
+      x: i => left + col * (i + .5),
+      y: v => top + (5 - v) / 10 * (bottom - top) };
+  }
+
+  const curve = pts => pts.reduce((d, [x, y], i) => {
+    if (!i) return `M${x} ${y}`;
+    const [px, py] = pts[i - 1], c = (px + x) / 2;
+    return `${d} C${c} ${py} ${c} ${y} ${x} ${y}`;
+  }, "");
+
+  const lotus = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#f4d9dc">
+    <path d="M0 8C-7 2-7-10 0-17C7-10 7 2 0 8Z"/><path d="M0 8C-11 8-18 0-19-9C-9-9-2-2 0 8Z" opacity=".8"/>
+    <path d="M0 8C11 8 18 0 19-9C9-9 2-2 0 8Z" opacity=".8"/></g>`;
+
+  // 畫面與下載圖片共用同一份 SVG，所以樣式全部寫在屬性上
+  function svgMarkup(g, ref) {
+    const { w, h, left, top, bottom } = g;
+    const small = w < 520, font = "'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+    const text = (x, y, s, size, fill, extra = "") =>
+      `<text x="${x}" y="${y}" font-family="${font}" font-size="${size}" fill="${fill}" text-anchor="middle" ${extra}>${s}</text>`;
+
+    let o = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="犍陀多心理曲線圖">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d9efe6"/><stop offset=".22" stop-color="#5f8f95"/>
+        <stop offset=".5" stop-color="#1d2c42"/><stop offset=".75" stop-color="#2a1726"/>
+        <stop offset="1" stop-color="#5c1220"/></linearGradient></defs>
+      <rect width="${w}" height="${h}" fill="url(#sky)"/>`;
+
+    o += text(left + 4, 22, "極樂・蓮池", 13, "#14463a", `font-weight="700" style="text-anchor:start"`);
+    o += lotus(w - 34, 22, 1) + lotus(w - 80, 28, .65);
+    o += `<path d="M0 ${h - 18} q${w / 16} -9 ${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 t${w / 8} 0 V${h} H0Z" fill="#8f1d2c"/>`;
+    o += text(w - 12, h - 6, "地獄・血池", 11, "#ffd5d8", `style="text-anchor:end"`);
+
+    for (const t of [5, 2.5, 0, -2.5, -5]) {
+      const y = g.y(t);
+      o += `<line x1="${left}" x2="${w - g.right}" y1="${y}" y2="${y}" stroke="#fff" stroke-opacity="${t ? .13 : .45}" ${t ? "" : 'stroke-dasharray="4 6"'}/>`;
+      const name = !small && t === 5 ? " 狂喜" : !small && t === 0 ? " 平靜" : !small && t === -5 ? " 絕望" : "";
+      o += text(left / 2, y + 4, (t > 0 ? "+" : "") + t + name, small ? 11 : 12, t >= 2.5 ? "#0f2f28" : "#e8edf0");
+    }
+
+    const vals = state.values;
+    if (ref) {
+      o += `<path d="${curve(SCENES.map((s, i) => [g.x(i), g.y(s.ref)]))}" fill="none" stroke="#f2c45a" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/>`;
+    }
+
+    // 只連接相鄰且都已標記的露珠
+    for (let i = 0; i < 4; i++) {
+      if (vals[i] === null || vals[i + 1] === null) continue;
+      const d = curve([[g.x(i), g.y(vals[i])], [g.x(i + 1), g.y(vals[i + 1])]]);
+      const snapped = i === 3 && vals[4] <= -3 && vals[4] < vals[3];
+      o += `<path d="${d}" fill="none" stroke="#dbe9f5" stroke-opacity=".25" stroke-width="8" ${snapped ? 'stroke-dasharray="2 10"' : ""}/>`;
+      o += `<path d="${d}" fill="none" stroke="#f4f8ff" stroke-width="2.5" stroke-linecap="round" ${snapped ? 'stroke-dasharray="14 9"' : ""}/>`;
+    }
+
+    SCENES.forEach((s, i) => {
+      const x = g.x(i), v = vals[i], y = g.y(v ?? 0);
+      if (v === null) {
+        o += `<circle cx="${x}" cy="${y}" r="13" fill="#101a2b" fill-opacity=".55" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>`;
+        o += text(x, y + 5, "↕", 15, "#fff");
+      } else {
+        o += `<circle cx="${x}" cy="${y}" r="17" fill="#fff" fill-opacity=".18"/>`;
+        o += `<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="${tone(v)}" stroke-width="4"/>`;
+        o += text(x, v >= 4 ? y + 34 : y - 22, fmt(v), 14, v >= 3 ? "#0f2f28" : "#fff", 'font-weight="700"');
+      }
+      o += text(x, bottom + 26, small ? NUM[i] : `${NUM[i]} ${s.title}`, small ? 14 : 15, "#fff", 'font-weight="700"');
+      o += text(x, bottom + 45, small ? s.title : s.emotion, 12, "#d8c3c9");
+    });
+    return o + "</svg>";
+  }
+
+  // ---------- 畫面 ----------
+  const handles = SCENES.map((s, i) => {
+    const el = document.createElement("div");
+    el.className = "handle";
+    el.tabIndex = 0;
+    el.setAttribute("role", "slider");
+    el.setAttribute("aria-label", `${s.title}的情緒分數`);
+    el.setAttribute("aria-valuemin", -5);
+    el.setAttribute("aria-valuemax", 5);
+    const fromPointer = e => {
+      const y = e.clientY - stage.getBoundingClientRect().top;
+      setValue(i, 5 - (y - geo.top) / (geo.bottom - geo.top) * 10);
+    };
+    el.addEventListener("pointerdown", e => { e.preventDefault(); el.focus(); el.setPointerCapture(e.pointerId); });
+    el.addEventListener("pointermove", e => { if (el.hasPointerCapture(e.pointerId)) fromPointer(e); });
+    el.addEventListener("keydown", e => {
+      const step = { ArrowUp:.5, ArrowRight:.5, ArrowDown:-.5, ArrowLeft:-.5 }[e.key];
+      if (step) { e.preventDefault(); setValue(i, (state.values[i] ?? 0) + step); }
+    });
+    stage.appendChild(el);
+    return el;
+  });
+
+  chart.addEventListener("click", e => {
+    const box = chart.getBoundingClientRect();
+    const x = e.clientX - box.left, y = e.clientY - box.top;
+    const i = Math.floor((x - geo.left) / geo.col);
+    if (i < 0 || i > 4 || y < geo.top - 12 || y > geo.bottom + 12) return;
+    setValue(i, 5 - (y - geo.top) / (geo.bottom - geo.top) * 10);
+  });
+
+  function render() {
+    const w = stage.clientWidth;
+    geo = geometry(w, Math.round(Math.max(380, Math.min(500, w * .52))));
+    chart.innerHTML = svgMarkup(geo, showRef);
+    handles.forEach((el, i) => {
+      const v = state.values[i];
+      el.style.left = `${geo.x(i)}px`;
+      el.style.top = `${geo.y(v ?? 0)}px`;
+      el.setAttribute("aria-valuenow", v ?? 0);
+      el.setAttribute("aria-valuetext", fmt(v));
+      const score = $(`score${i}`);
+      score.textContent = fmt(v);
+      score.style.color = tone(v);
+    });
+
+    const done = state.values.filter(v => v !== null).length;
+    let max = 0, at = -1;
+    for (let i = 0; i < 4; i++) {
+      const [a, b] = [state.values[i], state.values[i + 1]];
+      if (a !== null && b !== null && a - b > max) { max = a - b; at = i; }
+    }
+    $("status").innerHTML = `已標記 ${done} / 5 個情節` +
+      (at < 0 ? "" : `｜最大落差：<b>${SCENES[at].title} → ${SCENES[at + 1].title}，下降 ${max} 分</b>`) +
+      (showRef ? "｜金色虛線是參考曲線，不是唯一答案" : "");
+  }
+
+  function setValue(i, v) {
+    state.values[i] = snap(v);
+    save(); render();
+  }
+
+  function buildList() {
+    list.innerHTML = SCENES.map((s, i) => `
+      <li class="scene">
+        <div>
+          <h2>${NUM[i]} ${s.title}<small>${s.emotion}</small></h2>
+          <div class="stepper">
+            <button type="button" data-i="${i}" data-step="-0.5" aria-label="${s.title}降低 0.5 分">−</button>
+            <span class="score" id="score${i}"></span>
+            <button type="button" data-i="${i}" data-step="0.5" aria-label="${s.title}提高 0.5 分">＋</button>
+          </div>
+        </div>
+        <textarea rows="2" data-note="${i}" aria-label="${s.title}的動作詞或證據句" placeholder="${s.hint}"></textarea>
+      </li>`).join("");
+    list.querySelectorAll("textarea").forEach(t => t.value = state.notes[t.dataset.note]);
+    $("who").value = state.who;
+    $("reflect").value = state.reflect;
+  }
+
+  list.addEventListener("click", e => {
+    const b = e.target.closest("button[data-step]");
+    if (b) setValue(+b.dataset.i, (state.values[b.dataset.i] ?? 0) + +b.dataset.step);
+  });
+  list.addEventListener("input", e => { state.notes[e.target.dataset.note] = e.target.value; save(); });
+  $("who").addEventListener("input", e => { state.who = e.target.value; save(); });
+  $("reflect").addEventListener("input", e => { state.reflect = e.target.value; save(); });
+
+  // ---------- 按鈕 ----------
+  let toastTimer;
+  function toast(msg) {
+    $("toast").textContent = msg;
+    $("toast").hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("toast").hidden = true, 2600);
+  }
+
+  $("btnRef").addEventListener("click", e => {
+    showRef = !showRef;
+    e.target.setAttribute("aria-pressed", showRef);
+    e.target.textContent = showRef ? "隱藏參考曲線" : "顯示參考曲線";
+    render();
+  });
+
+  const record = () => [
+    "【〈蜘蛛之絲〉犍陀多心理曲線紀錄】",
+    ...(state.who.trim() ? [state.who.trim()] : []),
+    ...SCENES.map((s, i) => `${NUM[i]} ${s.title}（${s.emotion}）：${fmt(state.values[i])}` +
+      (state.notes[i].trim() ? `｜證據/動作：${state.notes[i].trim()}` : "")),
+    ...(state.reflect.trim() ? [`我的想法：${state.reflect.trim()}`] : []),
+  ].join("\n");
+
+  function legacyCopy(text) {
+    const t = document.createElement("textarea");
+    t.value = text;
+    t.style.cssText = "position:fixed;left:-9999px";
+    document.body.appendChild(t);
+    t.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch {}
+    t.remove();
+    return ok;
+  }
+
+  $("btnCopy").addEventListener("click", async () => {
+    const text = record();
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = legacyCopy(text); }
+    toast(ok ? "已複製，可貼到 Padlet 或學習單" : "複製失敗，請改用「下載曲線圖」");
+  });
+
+  $("btnImage").addEventListener("click", () => {
+    const g = geometry(1100, 560);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = g.w * 2; c.height = (g.h + 48) * 2;
+      const x = c.getContext("2d");
+      x.scale(2, 2);
+      x.fillStyle = "#fff"; x.fillRect(0, 0, g.w, g.h + 48);
+      x.fillStyle = "#0f1a24"; x.font = "700 20px 'Noto Sans TC',sans-serif";
+      x.fillText(`犍陀多的心理曲線　${state.who.trim()}`, 16, 31);
+      x.drawImage(img, 0, 48, g.w, g.h);
+      c.toBlob(blob => {
+        if (!blob) return toast("圖片產生失敗");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "犍陀多心理曲線.png";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+    };
+    img.onerror = () => toast("圖片產生失敗");
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgMarkup(g, showRef));
+  });
+
+  // 清除前要按兩次，避免學生誤觸
+  let armed;
+  $("btnReset").addEventListener("click", e => {
+    const btn = e.target;
+    const disarm = () => { clearTimeout(armed); armed = null; btn.textContent = "重新開始"; };
+    if (!armed) {
+      btn.textContent = "再按一次清除全部";
+      armed = setTimeout(disarm, 3000);
+      return;
+    }
+    disarm();
+    state = blank();
+    save(); buildList(); render();
+    toast("已清除曲線與筆記");
+  });
+
+  buildList();
+  render();
+  new ResizeObserver(render).observe(stage);
+})();
+</script>
+</body>
+</html>
