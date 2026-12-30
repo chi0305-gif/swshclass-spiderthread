@@ -38,7 +38,8 @@
   .handle{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;touch-action:none;cursor:grab}
   .handle:active{cursor:grabbing}
   .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;align-items:center}
-  .toolbar .spacer{flex:1}
+  .actions{margin-top:20px;text-align:center}
+  .actions .toolbar{justify-content:center}
   .status{font-size:14px;color:var(--ink-2);margin:6px 0 20px}
   .status b{color:var(--blood)}
 
@@ -53,7 +54,7 @@
   .think{margin-top:20px;border-left:5px solid var(--gold);background:var(--card);border-radius:0 14px 14px 0;padding:16px 18px}
   .think h2{margin:0 0 4px;font:700 18px var(--serif)}
   .think p{margin:0 0 10px;font-size:15px}
-  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;max-width:90vw;box-shadow:0 8px 24px #0004}
+  #toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;max-width:90vw;box-shadow:0 8px 24px #0004}
   #toast[hidden]{display:none}
   @media (max-width:600px){ .scene{grid-template-columns:1fr;gap:8px} }
   /* 平板、手機等觸控裝置：按鈕加大；輸入字級 16px 以上，iPad 打字時才不會自動放大畫面 */
@@ -63,7 +64,7 @@
     .handle{width:60px;height:60px;margin:-30px 0 0 -30px}
     .stepper button{width:46px;height:46px;font-size:22px}
   }
-  @media print{ .toolbar,#toast,.stepper button{display:none} .stage{print-color-adjust:exact;-webkit-print-color-adjust:exact} }
+  @media print{ .toolbar,.missing,#toast,.stepper button{display:none} .stage{print-color-adjust:exact;-webkit-print-color-adjust:exact} }
 </style>
 </head>
 <body>
@@ -85,12 +86,7 @@
 
   <div class="toolbar">
     <button id="btnRef" type="button" aria-pressed="false">顯示參考曲線</button>
-    <span class="spacer"></span>
-    <button id="btnCopy" class="primary" type="button">複製紀錄</button>
-    <button id="btnImage" type="button" aria-describedby="missing" disabled>下載繳交圖</button>
-    <button id="btnReset" type="button">重新開始</button>
   </div>
-  <p class="missing" id="missing" aria-live="polite"></p>
   <p class="status" id="status" aria-live="polite"></p>
 
   <ol class="scenes" id="scenes"></ol>
@@ -100,6 +96,15 @@
     <p>哪一段的落差最大？在喊出「這是我的絲」那一刻，他的情緒真的只剩憤怒，還是其實藏著恐懼？</p>
     <textarea id="reflect" rows="3" aria-label="我的想法" placeholder="我認為……，因為課文寫到……"></textarea>
   </section>
+
+  <div class="actions">
+  <p class="missing" id="missing" aria-live="polite"></p>
+    <div class="toolbar">
+      <button id="btnCopy" class="primary" type="button">複製紀錄</button>
+      <button id="btnImage" type="button" aria-describedby="missing" disabled>下載繳交圖</button>
+      <button id="btnReset" type="button">重新開始</button>
+    </div>
+  </div>
 </main>
 <div id="toast" role="status" hidden></div>
 
