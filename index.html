@@ -28,6 +28,9 @@
   button:hover{border-color:var(--ink-2)}
   button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
   button[aria-pressed="true"]{background:var(--lotus);border-color:var(--lotus);color:#fff}
+  button:disabled,button:disabled:hover{background:#e9e8ee;border-color:#e9e8ee;color:#8b8a99;cursor:not-allowed}
+  .missing{margin:4px 0 0;font-size:14px;color:var(--blood);font-weight:700}
+  .missing.ok{color:var(--lotus)}
   :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
   .stage{position:relative;border-radius:18px;overflow:hidden;background:#eaf6ff;box-shadow:0 10px 30px #7d8fc022}
@@ -84,9 +87,10 @@
     <button id="btnRef" type="button" aria-pressed="false">顯示參考曲線</button>
     <span class="spacer"></span>
     <button id="btnCopy" class="primary" type="button">複製紀錄</button>
-    <button id="btnImage" type="button">下載繳交圖</button>
+    <button id="btnImage" type="button" aria-describedby="missing" disabled>下載繳交圖</button>
     <button id="btnReset" type="button">重新開始</button>
   </div>
+  <p class="missing" id="missing" aria-live="polite"></p>
   <p class="status" id="status" aria-live="polite"></p>
 
   <ol class="scenes" id="scenes"></ol>
@@ -258,6 +262,23 @@
     $("status").innerHTML = `已標記 ${done} / 5 個情節` +
       (at < 0 ? "" : `｜最大落差：<b>${SCENES[at].title} → ${SCENES[at + 1].title}，下降 ${max} 分</b>`) +
       (showRef ? "｜橘色虛線是參考曲線，不是唯一答案" : "");
+    checkComplete();
+  }
+
+  // 姓名、5 個分數、5 個證據句、討論思考全部填完，才能下載繳交圖（只打空格不算）
+  function checkComplete() {
+    const lack = [];
+    if (!state.who.trim()) lack.push("姓名");
+    SCENES.forEach((s, i) => {
+      const parts = [];
+      if (state.values[i] === null) parts.push("分數");
+      if (!state.notes[i].trim()) parts.push("文字");
+      if (parts.length) lack.push(`${NUM[i]}${parts.join("和")}`);
+    });
+    if (!state.reflect.trim()) lack.push("討論思考");
+    $("btnImage").disabled = lack.length > 0;
+    $("missing").textContent = lack.length ? `還沒填完，不能下載繳交圖。還差：${lack.join("、")}` : "全部填完了，可以下載繳交圖";
+    $("missing").classList.toggle("ok", !lack.length);
   }
 
   function setValue(i, v) {
@@ -287,9 +308,9 @@
     const b = e.target.closest("button[data-step]");
     if (b) setValue(+b.dataset.i, (state.values[b.dataset.i] ?? 0) + +b.dataset.step);
   });
-  list.addEventListener("input", e => { state.notes[e.target.dataset.note] = e.target.value; save(); });
-  $("who").addEventListener("input", e => { state.who = e.target.value; save(); });
-  $("reflect").addEventListener("input", e => { state.reflect = e.target.value; save(); });
+  list.addEventListener("input", e => { state.notes[e.target.dataset.note] = e.target.value; save(); checkComplete(); });
+  $("who").addEventListener("input", e => { state.who = e.target.value; save(); checkComplete(); });
+  $("reflect").addEventListener("input", e => { state.reflect = e.target.value; save(); checkComplete(); });
 
   // ---------- 按鈕 ----------
   let toastTimer;
@@ -331,7 +352,7 @@
     const text = record();
     let ok = false;
     try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = legacyCopy(text); }
-    toast(ok ? "已複製，可貼到 Padlet 或學習單" : "複製失敗，請改用「下載繳交圖」");
+    toast(ok ? "已複製，可貼到 Padlet 或學習單" : "複製失敗，請再試一次");
   });
 
   // 依寬度自動換行（中文逐字斷行），並保留學生自己按的換行
@@ -394,7 +415,7 @@
         a.download = `犍陀多心理曲線${who ? "_" + who : ""}.png`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        toast(who ? "繳交圖已下載，請上傳這一張" : "已下載，但姓名還沒填，請填好後再下載一次");
+        toast("繳交圖已下載，請上傳這一張");
       });
     };
     img.onerror = () => toast("圖片產生失敗");
