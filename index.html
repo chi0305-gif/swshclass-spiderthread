@@ -100,7 +100,7 @@
   <div class="actions">
   <p class="missing" id="missing" aria-live="polite"></p>
     <div class="toolbar">
-      <button id="btnCopy" class="primary" type="button">複製紀錄</button>
+      <button id="btnCopy" class="primary" type="button" aria-describedby="missing" disabled>複製紀錄</button>
       <button id="btnImage" type="button" aria-describedby="missing" disabled>下載繳交圖</button>
       <button id="btnReset" type="button">重新開始</button>
     </div>
@@ -270,7 +270,7 @@
     checkComplete();
   }
 
-  // 姓名、5 個分數、5 個證據句、討論思考全部填完，才能下載繳交圖（只打空格不算）
+  // 姓名、5 個分數、5 個證據句、討論思考全部填完，才能複製紀錄、下載繳交圖（只打空格不算）
   function checkComplete() {
     const lack = [];
     if (!state.who.trim()) lack.push("姓名");
@@ -281,8 +281,8 @@
       if (parts.length) lack.push(`${NUM[i]}${parts.join("和")}`);
     });
     if (!state.reflect.trim()) lack.push("討論思考");
-    $("btnImage").disabled = lack.length > 0;
-    $("missing").textContent = lack.length ? `還沒填完，不能下載繳交圖。還差：${lack.join("、")}` : "全部填完了，可以下載繳交圖";
+    $("btnImage").disabled = $("btnCopy").disabled = lack.length > 0;
+    $("missing").textContent = lack.length ? `還沒填完，不能複製紀錄或下載繳交圖。還差：${lack.join("、")}` : "全部填完了，可以複製紀錄或下載繳交圖";
     $("missing").classList.toggle("ok", !lack.length);
   }
 
